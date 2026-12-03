@@ -7,6 +7,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ApiRequestError } from "./api/client";
 import { sessionQuery } from "./api/queries";
+import { initTweaks, tweaksEnabled } from "./lib/ui-tweaks";
 import { createAppRouter } from "./router";
 
 // A 401 from the API means the session ended. Forget it and go to the login page.
@@ -43,3 +44,13 @@ createRoot(root).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// The UI tweaks design tool (lib/ui-tweaks.ts) has its own root, outside the router.
+if (tweaksEnabled()) {
+  initTweaks();
+  void import("./components/ui-tweaks-panel").then(({ UiTweaksPanel }) => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    createRoot(host).render(<UiTweaksPanel />);
+  });
+}
